@@ -277,6 +277,12 @@ class _ScoreViewerState extends State<_ScoreViewer>
           final sequence = widget.sequence;
           final annotator = _annotation.viewModel;
           final annotating = annotator != null;
+          // the annotation chrome replaces the one of the viewer
+          final chromeHidden =
+              annotating && !_pageTurningSettings.keepControlsWhileAnnotating;
+          // the toolbar would cover it
+          final topCenterHidden =
+              chromeHidden || (annotating && _annotation.toolbarAtTop);
           return MouseRegion(
             cursor:
                 !session.isFullScreen || session.overlayVisible || annotating
@@ -370,6 +376,9 @@ class _ScoreViewerState extends State<_ScoreViewer>
                                   annotation: _annotation,
                                   gradualPageTurns:
                                       _pageTurningSettings.gradualPageTurns,
+                                  keepControlsWhileAnnotating:
+                                      _pageTurningSettings
+                                          .keepControlsWhileAnnotating,
                                   backgroundColor: _paperColor,
                                   invert: _invert,
                                   cropEnabled: _pageCropSettings.enabled,
@@ -407,7 +416,7 @@ class _ScoreViewerState extends State<_ScoreViewer>
                               alignment: AlignmentGeometry.topLeft,
                               child: FadingOverlay(
                                 visible:
-                                    session.backButtonVisible && !annotating,
+                                    session.backButtonVisible && !chromeHidden,
                                 child: OverlayIconButton(
                                   icon: const BackButtonIcon(),
                                   tooltip: MaterialLocalizations.of(context)
@@ -422,7 +431,8 @@ class _ScoreViewerState extends State<_ScoreViewer>
                             Align(
                               alignment: AlignmentGeometry.topRight,
                               child: FadingOverlay(
-                                visible: session.overlayVisible && !annotating,
+                                visible:
+                                    session.overlayVisible && !chromeHidden,
                                 child: OverlayIconButton(
                                   icon: const Icon(Symbols.tune),
                                   tooltip: "View options",
@@ -437,7 +447,7 @@ class _ScoreViewerState extends State<_ScoreViewer>
                             if (widget.topOverlay != null)
                               FadingOverlay(
                                 visible:
-                                    !annotating &&
+                                    !topCenterHidden &&
                                     ((supportsFullScreen &&
                                             session.overlayVisible) ||
                                         _viewModel.transientChromeVisible),
@@ -446,13 +456,13 @@ class _ScoreViewerState extends State<_ScoreViewer>
                             else if (_hasPageBubble)
                               FadingOverlay(
                                 visible:
-                                    !annotating &&
+                                    !topCenterHidden &&
                                     supportsFullScreen &&
                                     session.overlayVisible,
                                 child: _buildPageBubble(),
                               ),
                             FullScreenButton(
-                              visible: session.overlayVisible && !annotating,
+                              visible: session.overlayVisible && !chromeHidden,
                               fullScreen: session.isFullScreen,
                               onPressed: session.toggleFullScreen,
                             ),
@@ -463,7 +473,7 @@ class _ScoreViewerState extends State<_ScoreViewer>
                       // stays laid out so nothing shifts
                       if (widget.bottomBar != null)
                         Visibility(
-                          visible: !annotating,
+                          visible: !chromeHidden,
                           maintainSize: true,
                           maintainAnimation: true,
                           maintainState: true,

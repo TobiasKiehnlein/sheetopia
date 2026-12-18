@@ -20,6 +20,10 @@ class PageTurningViewModel extends ChangeNotifier {
 
   bool get gradualPageTurns => _gradualPageTurns;
 
+  bool _keepControlsWhileAnnotating = false;
+
+  bool get keepControlsWhileAnnotating => _keepControlsWhileAnnotating;
+
   PageTurningViewModel({required this._settings}) {
     _settings.addListener(_onSettingsChanged);
     _onSettingsChanged();
@@ -28,6 +32,7 @@ class PageTurningViewModel extends ChangeNotifier {
   void _onSettingsChanged() {
     _flashOnPageTurn = _settings.flashOnPageTurn;
     _gradualPageTurns = _settings.gradualPageTurns;
+    _keepControlsWhileAnnotating = _settings.keepControlsWhileAnnotating;
     notifyListeners();
   }
 
@@ -37,6 +42,10 @@ class PageTurningViewModel extends ChangeNotifier {
 
   void updateGradualPageTurns(bool value) {
     _settings.gradualPageTurns = value;
+  }
+
+  void updateKeepControlsWhileAnnotating(bool value) {
+    _settings.keepControlsWhileAnnotating = value;
   }
 
   @override

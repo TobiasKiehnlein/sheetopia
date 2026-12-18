@@ -24,6 +24,12 @@ class PageTurningSettings extends ChangeNotifier {
   bool _gradualPageTurns = _gradualPageTurnsDefault;
   bool get gradualPageTurns => _gradualPageTurns;
 
+  static const String _keepControlsWhileAnnotatingKey =
+      "page_turning.keep_controls_while_annotating";
+  static const bool _keepControlsWhileAnnotatingDefault = false;
+  bool _keepControlsWhileAnnotating = _keepControlsWhileAnnotatingDefault;
+  bool get keepControlsWhileAnnotating => _keepControlsWhileAnnotating;
+
   PageTurningSettings({required KeyValueRepository keyValueRepository})
     : _repo = keyValueRepository;
 
@@ -34,6 +40,9 @@ class PageTurningSettings extends ChangeNotifier {
     _gradualPageTurns =
         (await _repo.loadBool(_gradualPageTurnsKey)) ??
         _gradualPageTurnsDefault;
+    _keepControlsWhileAnnotating =
+        (await _repo.loadBool(_keepControlsWhileAnnotatingKey)) ??
+        _keepControlsWhileAnnotatingDefault;
     notifyListeners();
   }
 
@@ -41,9 +50,11 @@ class PageTurningSettings extends ChangeNotifier {
     Log.debug("resetting page turning settings");
     _flashOnPageTurn = _flashOnPageTurnDefault;
     _gradualPageTurns = _gradualPageTurnsDefault;
+    _keepControlsWhileAnnotating = _keepControlsWhileAnnotatingDefault;
     notifyListeners();
     _repo.remove(_flashOnPageTurnKey);
     _repo.remove(_gradualPageTurnsKey);
+    _repo.remove(_keepControlsWhileAnnotatingKey);
   }
 
   set flashOnPageTurn(bool value) {
@@ -60,5 +71,13 @@ class PageTurningSettings extends ChangeNotifier {
     _gradualPageTurns = value;
     notifyListeners();
     _repo.store(_gradualPageTurnsKey, _gradualPageTurns);
+  }
+
+  set keepControlsWhileAnnotating(bool value) {
+    if (value == _keepControlsWhileAnnotating) return;
+    Log.debug("keep controls while annotating: $value");
+    _keepControlsWhileAnnotating = value;
+    notifyListeners();
+    _repo.store(_keepControlsWhileAnnotatingKey, _keepControlsWhileAnnotating);
   }
 }

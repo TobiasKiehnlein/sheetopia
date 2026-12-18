@@ -35,6 +35,9 @@ class PdfView extends StatefulWidget {
 
   final bool gradualPageTurns;
 
+  // Taps keep turning pages and the viewer keeps its own buttons.
+  final bool keepControlsWhileAnnotating;
+
   final Color? backgroundColor;
 
   /// Shows the pages inverted, unless their score is excluded.
@@ -66,6 +69,7 @@ class PdfView extends StatefulWidget {
     required this.controller,
     required this.annotation,
     this.gradualPageTurns = false,
+    this.keepControlsWhileAnnotating = false,
     this.backgroundColor,
     this.invert = false,
     this.cropEnabled = false,
@@ -98,6 +102,10 @@ class _PdfViewState extends State<PdfView> {
   late final PdfViewModel _viewModel;
 
   final Map<String, GlobalKey> _pageKeys = {};
+
+  // A tap with several fingers is undo/redo of the annotation, not a page turn.
+  int _pointersDown = 0;
+  bool _multiTouch = false;
 
   late final AnnotationMode _annotation;
   late final Listenable _rebuildListenable;
@@ -523,6 +531,7 @@ class _PdfViewState extends State<PdfView> {
             final canTurnBackward =
                 widget.canOverflowBackward || pageIndex > 0 || half;
             final buttonsAtBottom = _annotation.toolbarAtTop;
+            final keepControls = widget.keepControlsWhileAnnotating;
 
             _annotation.pageIndex = min(
               pageIndex,
@@ -649,6 +658,9 @@ class _PdfViewState extends State<PdfView> {
             _pageKeys.removeWhere((id, _) => !usedPageKeys.contains(id));
 
             return Listener(
+              onPointerDown: (_) => _multiTouch = _pointersDown++ > 0,
+              onPointerUp: (_) => _pointersDown--,
+              onPointerCancel: (_) => _pointersDown--,
               onPointerSignal: (event) {
                 if (annotator != null) return;
                 if (event is PointerScrollEvent &&
@@ -671,9 +683,15 @@ class _PdfViewState extends State<PdfView> {
                           widget.onSwipeUp!();
                         }
                       },
-                onTapUp: annotator != null
+                onTapUp:
+                    annotator != null && !widget.keepControlsWhileAnnotating
                     ? null
                     : (details) {
+                        // then the tap draws
+                        if (annotator != null &&
+                            (annotator.drawMode || _multiTouch)) {
+                          return;
+                        }
                         if (details.localPosition.dx <
                             constraints.maxWidth / 2) {
                           _viewModel.prevPage();
@@ -710,7 +728,7 @@ class _PdfViewState extends State<PdfView> {
                       ),
                       if (annotator != null)
                         PanZoomOverlay(target: transform, viewModel: annotator),
-                      if (annotator != null && canTurnBackward)
+                      if (annotator != null && !keepControls && canTurnBackward)
                         Align(
                           alignment: buttonsAtBottom
                               ? Alignment.bottomLeft
@@ -721,7 +739,7 @@ class _PdfViewState extends State<PdfView> {
                             onPressed: _viewModel.prevPage,
                           ),
                         ),
-                      if (annotator != null && canTurnForward)
+                      if (annotator != null && !keepControls && canTurnForward)
                         Align(
                           alignment: buttonsAtBottom
                               ? Alignment.bottomRight

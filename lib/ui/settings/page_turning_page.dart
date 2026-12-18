@@ -51,6 +51,15 @@ class PageTurningPage extends StatelessWidget {
                       value: viewModel.gradualPageTurns,
                       onChanged: viewModel.updateGradualPageTurns,
                     ),
+                    SwitchListTile(
+                      title: const Text("Keep controls while annotating"),
+                      subtitle: const Text(
+                        "Taps still turn pages while only the stylus draws. "
+                        "Needs reliable palm rejection",
+                      ),
+                      value: viewModel.keepControlsWhileAnnotating,
+                      onChanged: viewModel.updateKeepControlsWhileAnnotating,
+                    ),
                   ],
                 );
               },
