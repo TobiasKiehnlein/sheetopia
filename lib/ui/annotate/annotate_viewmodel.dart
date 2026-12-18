@@ -11,6 +11,7 @@ import 'dart:math';
 import 'dart:ui' show AppExitResponse, Offset, Path, Rect;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:sheetopia/data/repositories/logger/log.dart';
 import 'package:sheetopia/data/repositories/scores/scores_repository.dart';
@@ -217,6 +218,11 @@ class AnnotateViewModel extends ChangeNotifier {
 
   late final AppLifecycleListener _lifecycle;
 
+  static const _pencilChannel = MethodChannel('sheetopia/pencil');
+
+  // Static, a replaced view model is only disposed once it is saved.
+  static AnnotateViewModel? _pencilTarget;
+
   // Two channels so a pen sample never dirties the lasso layer and a lasso
   // sample never dirties the live-stroke layer.
   final Map<int, _Notifier> _liveRepaints = {};
@@ -381,6 +387,16 @@ class AnnotateViewModel extends ChangeNotifier {
         return AppExitResponse.exit;
       },
     );
+    _listenToPencil();
+  }
+
+  void _listenToPencil() {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    _pencilTarget = this;
+    _pencilChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onToggleEraser') _pencilTarget?.toggleEraser();
+    });
+    _pencilChannel.invokeMethod('attach');
   }
 
   Future<void> _load({required bool own, required bool spill}) async {
@@ -427,6 +443,9 @@ class AnnotateViewModel extends ChangeNotifier {
   void setEraser() => _setTool(AnnotateTool.eraser);
 
   void setLasso() => _setTool(AnnotateTool.lasso);
+
+  void toggleEraser() =>
+      _setTool(eraser ? AnnotateTool.pen : AnnotateTool.eraser);
 
   void _setTool(AnnotateTool tool) {
     if (_tool != tool) {
@@ -1270,6 +1289,7 @@ class AnnotateViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (identical(_pencilTarget, this)) _pencilTarget = null;
     _disposed = true;
     _saveTimer?.cancel();
     _lifecycle.dispose();

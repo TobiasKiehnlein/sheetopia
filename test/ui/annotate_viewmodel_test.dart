@@ -300,6 +300,19 @@ void main() {
       expect(viewModel.width, closeTo(AnnotateViewModel.maxWidth, 1e-9));
     });
 
+    test('toggling the eraser returns to the same pen type', () {
+      viewModel.togglePenType();
+      viewModel.toggleEraser();
+      expect(viewModel.tool, AnnotateTool.eraser);
+      viewModel.toggleEraser();
+      expect(viewModel.tool, AnnotateTool.pen);
+      expect(viewModel.penType, PenType.marker);
+
+      viewModel.setLasso();
+      viewModel.toggleEraser();
+      expect(viewModel.tool, AnnotateTool.eraser);
+    });
+
     test('toggling leaves the eraser', () {
       viewModel.setEraser();
       viewModel.togglePenType();

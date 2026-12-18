@@ -16,6 +16,9 @@ import flutter_sharing_intent
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SheetopiaFileExport") {
       FileExportHandler.shared.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SheetopiaPencil") {
+      PencilHandler.shared.register(messenger: registrar.messenger())
+    }
   }
 
   override func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
@@ -28,6 +31,57 @@ import flutter_sharing_intent
 
    // Proceed url handling for other Flutter libraries like uni_links
    return super.application(app, open: url, options:options)
+  }
+}
+
+class PencilHandler: NSObject, UIPencilInteractionDelegate {
+  static let shared = PencilHandler()
+
+  private var channel: FlutterMethodChannel?
+  private let interaction = UIPencilInteraction()
+
+  func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "sheetopia/pencil", binaryMessenger: messenger)
+    self.channel = channel
+    interaction.delegate = self
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "attach" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      self?.attach()
+      result(nil)
+    }
+  }
+
+  private func attach() {
+    let window = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+      .first { $0.isKeyWindow }
+    guard let view = window?.rootViewController?.view, interaction.view !== view else { return }
+    view.addInteraction(interaction)
+  }
+
+  // only called before iOS 17.5
+  func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
+    toggle(UIPencilInteraction.preferredTapAction)
+  }
+
+  @available(iOS 17.5, *)
+  func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) {
+    toggle(UIPencilInteraction.preferredTapAction)
+  }
+
+  @available(iOS 17.5, *)
+  func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
+    guard squeeze.phase == .ended else { return }
+    toggle(UIPencilInteraction.preferredSqueezeAction)
+  }
+
+  private func toggle(_ action: UIPencilPreferredAction) {
+    guard action == .switchEraser || action == .switchPrevious else { return }
+    channel?.invokeMethod("onToggleEraser", arguments: nil)
   }
 }
 
