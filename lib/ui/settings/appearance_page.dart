@@ -109,6 +109,15 @@ class AppearancePage extends StatelessWidget {
                         value: viewModel.scoreBackground,
                         onChanged: viewModel.updateScoreBackground,
                       ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text("Invert in dark mode"),
+                        subtitle: const Text(
+                          "Show scores with light notes on dark paper",
+                        ),
+                        value: viewModel.invertInDarkMode,
+                        onChanged: viewModel.updateInvertInDarkMode,
+                      ),
                     ],
                   ),
                 );

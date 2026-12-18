@@ -627,6 +627,7 @@ void main() {
     String? musicalKey = "",
     int? difficulty = 0,
     bool? cropExcluded = false,
+    bool? invertExcluded = false,
     List<ScoreBookmarkModel>? bookmarks = const [],
     DateTime? metadataUpdatedAt,
   }) {
@@ -652,6 +653,7 @@ void main() {
         genres: const [],
         annotations: const {},
         cropExcluded: cropExcluded,
+        invertExcluded: invertExcluded,
         bookmarks: bookmarks,
       ),
     );
@@ -691,6 +693,42 @@ void main() {
     await syncAndWait();
 
     expect(service.uploadedScoreMetadata[scoreId]?.cropExcluded, isTrue);
+  });
+
+  Future<bool> localInvertExcluded() async =>
+      (await db.managers.scoresTable.filter((f) => f.id(scoreId)).getSingle())
+          .invertExcluded;
+
+  test("a downloaded score applies the invert exclusion", () async {
+    await createScore();
+    service.scores = [remoteScore(invertExcluded: true)];
+
+    await syncAndWait();
+
+    expect(await localInvertExcluded(), isTrue);
+  });
+
+  test("a score from a client without invert exclusion keeps it", () async {
+    await createScore();
+    await db.managers.scoresTable
+        .filter((f) => f.id(scoreId))
+        .update((o) => o(invertExcluded: const Value(true)));
+    service.scores = [remoteScore(invertExcluded: null)];
+
+    await syncAndWait();
+
+    expect(await localInvertExcluded(), isTrue);
+  });
+
+  test("an uploaded score sends the invert exclusion", () async {
+    await createScore(uploaded: false);
+    await db.managers.scoresTable
+        .filter((f) => f.id(scoreId))
+        .update((o) => o(invertExcluded: const Value(true)));
+
+    await syncAndWait();
+
+    expect(service.uploadedScoreMetadata[scoreId]?.invertExcluded, isTrue);
   });
 
   Future<List<(int, String?)>> localBookmarks() async =>

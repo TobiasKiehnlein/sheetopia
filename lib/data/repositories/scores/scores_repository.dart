@@ -262,6 +262,7 @@ class ScoresRepository {
           ? Color(score.backgroundColor!)
           : null,
       cropExcluded: score.cropExcluded,
+      invertExcluded: score.invertExcluded,
     );
   }
 
@@ -991,6 +992,27 @@ class ScoresRepository {
     _updatedScoreIds.add((changed: {scoreId}, remoteTriggered: false));
   }
 
+  Future<bool> getInvertExcluded(String scoreId) async {
+    final query = _db.selectOnly(_db.scoresTable)
+      ..addColumns([_db.scoresTable.invertExcluded])
+      ..where(_db.scoresTable.id.equals(scoreId));
+    final row = await query.getSingleOrNull();
+    return row?.read(_db.scoresTable.invertExcluded) ?? false;
+  }
+
+  Future<void> setInvertExcluded(String scoreId, bool excluded) async {
+    await _db.managers.scoresTable
+        .filter((f) => f.id(scoreId))
+        .update(
+          (o) => o(
+            invertExcluded: Value(excluded),
+            metadataUpdatedAt: Value(DateTime.now().toUtc()),
+            metadataUploaded: const Value(false),
+          ),
+        );
+    _updatedScoreIds.add((changed: {scoreId}, remoteTriggered: false));
+  }
+
   Future<List<ScoreBookmark>> getBookmarks(String scoreId) async {
     final rows = await _db.managers.scoreBookmarksTable
         .filter((f) => f.score.id(scoreId))
@@ -1460,6 +1482,7 @@ class ScoresRepository {
             processingVersion: null,
             backgroundColor: null,
             cropExcluded: false,
+            invertExcluded: false,
           ),
         );
       }

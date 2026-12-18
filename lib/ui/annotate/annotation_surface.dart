@@ -23,6 +23,9 @@ class AnnotationSurface extends StatefulWidget {
 
   final Rect visibleRegion;
 
+  /// Whether the page below is shown inverted.
+  final bool inverted;
+
   final AnnotateViewModel? Function(PointerDownEvent event)? onStylusDown;
 
   const AnnotationSurface({
@@ -31,6 +34,7 @@ class AnnotationSurface extends StatefulWidget {
     required this.pageIndex,
     this.strokes = const [],
     this.visibleRegion = fullPageRegion,
+    this.inverted = false,
     this.onStylusDown,
   });
 
@@ -198,6 +202,7 @@ class _AnnotationSurfaceState extends State<AnnotationSurface> {
           painter: SelectionPainter(
             strokes: selection.strokes,
             polygon: selection.polygon,
+            inverted: widget.inverted,
           ),
         ),
       ),
@@ -228,7 +233,10 @@ class _AnnotationSurfaceState extends State<AnnotationSurface> {
           child: viewModel == null
               ? CustomPaint(
                   size: Size.infinite,
-                  painter: AnnotationPainter(strokes: widget.strokes),
+                  painter: AnnotationPainter(
+                    strokes: widget.strokes,
+                    inverted: widget.inverted,
+                  ),
                 )
               : _buildLayers(viewModel),
         );
@@ -254,6 +262,7 @@ class _AnnotationSurfaceState extends State<AnnotationSurface> {
                   // Only track width while it is actually drawn, so the
                   // width slider does not repaint every committed stroke.
                   eraserWidth: eraserCursor == null ? 0 : viewModel.width,
+                  inverted: widget.inverted,
                 ),
               );
             },
@@ -284,6 +293,7 @@ class _AnnotationSurfaceState extends State<AnnotationSurface> {
             painter: LiveStrokePainter(
               viewModel: viewModel,
               pageIndex: widget.pageIndex,
+              inverted: widget.inverted,
             ),
           ),
         ),

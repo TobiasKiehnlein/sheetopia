@@ -86,6 +86,7 @@ class ScoresTable extends Table {
   late final marginBottom = real().nullable()();
 
   late final cropExcluded = boolean().withDefault(const Constant(false))();
+  late final invertExcluded = boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>>? get primaryKey => {id};

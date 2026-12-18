@@ -253,6 +253,7 @@ class ImportExportRepository extends ChangeNotifier {
                         ? {}
                         : jsonDecode(s.annotations!) as Map<String, dynamic>,
                     cropExcluded: s.cropExcluded,
+                    invertExcluded: s.invertExcluded,
                     bookmarks: bookmarks[s.id] ?? [],
                   ),
                   metadataUpdatedAt: s.metadataUpdatedAt,
@@ -975,6 +976,7 @@ class ImportExportRepository extends ChangeNotifier {
               difficulty: optionalIntValue(s.metadata.difficulty),
               annotations: _annotationsColumnValue(s.metadata.annotations),
               cropExcluded: optionalBoolValue(s.metadata.cropExcluded),
+              invertExcluded: optionalBoolValue(s.metadata.invertExcluded),
               metadataUploaded: const Value(false),
               metadataUpdatedAt: Value(s.metadataUpdatedAt.toUtc()),
               writtenAt: Value(importedAt),
@@ -1034,6 +1036,9 @@ class ImportExportRepository extends ChangeNotifier {
                       : const Value.absent(),
                   cropExcluded: metadataChanged
                       ? optionalBoolValue(s.metadata.cropExcluded)
+                      : const Value.absent(),
+                  invertExcluded: metadataChanged
+                      ? optionalBoolValue(s.metadata.invertExcluded)
                       : const Value.absent(),
                   searchText: metadataChanged
                       ? Value(

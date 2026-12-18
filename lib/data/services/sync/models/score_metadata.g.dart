@@ -30,6 +30,7 @@ ScoreMetadataModel _$ScoreMetadataModelFromJson(Map<String, dynamic> json) =>
           (v) => v as Map<String, dynamic>?,
         ),
         cropExcluded: $checkedConvert('cropExcluded', (v) => v as bool?),
+        invertExcluded: $checkedConvert('invertExcluded', (v) => v as bool?),
         bookmarks: $checkedConvert(
           'bookmarks',
           (v) => (v as List<dynamic>?)
@@ -56,6 +57,7 @@ Map<String, dynamic> _$ScoreMetadataModelToJson(ScoreMetadataModel instance) =>
       'genres': instance.genres,
       'annotations': instance.annotations,
       'cropExcluded': instance.cropExcluded,
+      'invertExcluded': instance.invertExcluded,
       'bookmarks': instance.bookmarks,
     };
 

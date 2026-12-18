@@ -1792,6 +1792,7 @@ class SyncRepository {
                 ? {}
                 : jsonDecode(s.annotations!) as Map<String, dynamic>,
             cropExcluded: s.cropExcluded,
+            invertExcluded: s.invertExcluded,
             bookmarks: [
               for (final b in [
                 ...?refs.scoreBookmarksTableRefs.prefetchedData,
@@ -1937,6 +1938,7 @@ class SyncRepository {
               difficulty: optionalIntValue(s.metadata.difficulty),
               annotations: _annotationsColumnValue(s.metadata.annotations),
               cropExcluded: optionalBoolValue(s.metadata.cropExcluded),
+              invertExcluded: optionalBoolValue(s.metadata.invertExcluded),
               metadataUploaded: const Value(true),
               metadataUpdatedAt: Value(metadataUpdatedAt),
               lastOpened: Value(
@@ -1994,6 +1996,9 @@ class SyncRepository {
                       : const Value.absent(),
                   cropExcluded: metadataChanged
                       ? optionalBoolValue(s.metadata.cropExcluded)
+                      : const Value.absent(),
+                  invertExcluded: metadataChanged
+                      ? optionalBoolValue(s.metadata.invertExcluded)
                       : const Value.absent(),
                   searchText: metadataChanged
                       ? Value(

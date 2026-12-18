@@ -145,6 +145,7 @@ class SetlistsRepository {
           ? Color(score.backgroundColor!)
           : null,
       cropExcluded: score.cropExcluded,
+      invertExcluded: score.invertExcluded,
     );
   }
 

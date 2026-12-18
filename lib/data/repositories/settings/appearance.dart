@@ -61,6 +61,11 @@ class AppearanceSettings extends ChangeNotifier {
   bool _scoreBackground = _scoreBackgroundDefault;
   bool get scoreBackground => _scoreBackground;
 
+  static const String _invertInDarkModeKey = "appearance.invert_in_dark_mode";
+  static const bool _invertInDarkModeDefault = false;
+  bool _invertInDarkMode = _invertInDarkModeDefault;
+  bool get invertInDarkMode => _invertInDarkMode;
+
   AppearanceSettings({required KeyValueRepository keyValueRepository})
     : _repo = keyValueRepository;
 
@@ -81,6 +86,9 @@ class AppearanceSettings extends ChangeNotifier {
         (await _repo.loadBool(_cardDifficultyKey)) ?? _cardDifficultyDefault;
     _scoreBackground =
         (await _repo.loadBool(_scoreBackgroundKey)) ?? _scoreBackgroundDefault;
+    _invertInDarkMode =
+        (await _repo.loadBool(_invertInDarkModeKey)) ??
+        _invertInDarkModeDefault;
     notifyListeners();
   }
 
@@ -91,12 +99,14 @@ class AppearanceSettings extends ChangeNotifier {
     _cardBadges = _cardBadgesDefault;
     _cardDifficulty = _cardDifficultyDefault;
     _scoreBackground = _scoreBackgroundDefault;
+    _invertInDarkMode = _invertInDarkModeDefault;
     notifyListeners();
     _repo.remove(_themeModeKey);
     _repo.remove(_cardSubtitleKey);
     _repo.remove(_cardBadgesKey);
     _repo.remove(_cardDifficultyKey);
     _repo.remove(_scoreBackgroundKey);
+    _repo.remove(_invertInDarkModeKey);
   }
 
   set themeMode(ThemeMode mode) {
@@ -137,5 +147,13 @@ class AppearanceSettings extends ChangeNotifier {
     _scoreBackground = value;
     notifyListeners();
     _repo.store(_scoreBackgroundKey, value);
+  }
+
+  set invertInDarkMode(bool value) {
+    if (value == _invertInDarkMode) return;
+    Log.debug("invert in dark mode: $value");
+    _invertInDarkMode = value;
+    notifyListeners();
+    _repo.store(_invertInDarkModeKey, value);
   }
 }

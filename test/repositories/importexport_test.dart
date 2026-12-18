@@ -131,6 +131,7 @@ void main() {
         arranger: const Value("Busoni"),
         difficulty: const Value(4),
         cropExcluded: const Value(true),
+        invertExcluded: const Value(true),
         source: const Value("IMSLP"),
         sourceLink: const Value("https://imslp.org"),
         searchText: " prelude bach busoni ",
@@ -333,6 +334,7 @@ void main() {
     expect(score.arranger, "Busoni");
     expect(score.difficulty, 4);
     expect(score.cropExcluded, isTrue);
+    expect(score.invertExcluded, isTrue);
     expect(score.searchText, " prelude bach busoni ");
     expect(score.source, "IMSLP");
     expect(score.sourceLink, "https://imslp.org");

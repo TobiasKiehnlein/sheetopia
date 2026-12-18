@@ -43,6 +43,7 @@ class Score {
   final Color? backgroundColor;
 
   final bool cropExcluded;
+  final bool invertExcluded;
 
   Score({
     required this.id,
@@ -67,6 +68,7 @@ class Score {
     required this.processingVersion,
     required this.backgroundColor,
     required this.cropExcluded,
+    required this.invertExcluded,
   });
 
   bool get playable => file != null && fileType.isKnown;
@@ -94,5 +96,6 @@ class Score {
     processingVersion: processingVersion,
     backgroundColor: backgroundColor,
     cropExcluded: cropExcluded,
+    invertExcluded: invertExcluded,
   );
 }

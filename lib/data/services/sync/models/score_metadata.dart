@@ -27,6 +27,7 @@ class ScoreMetadataModel {
   final List<String>? genres;
   final Map<String, dynamic>? annotations;
   final bool? cropExcluded;
+  final bool? invertExcluded;
   final List<ScoreBookmarkModel>? bookmarks;
 
   ScoreMetadataModel({
@@ -42,6 +43,7 @@ class ScoreMetadataModel {
     required this.genres,
     required this.annotations,
     required this.cropExcluded,
+    required this.invertExcluded,
     required this.bookmarks,
   });
 

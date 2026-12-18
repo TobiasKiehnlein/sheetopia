@@ -153,6 +153,25 @@ void main() {
     expect(row.metadataUpdatedAt.isAfter(timestamp), isTrue);
   });
 
+  test("excluding a score from inverting marks it for upload", () async {
+    await insertScore("a");
+    await db.managers.scoresTable
+        .filter((f) => f.id("a"))
+        .update((o) => o(metadataUploaded: const Value(true)));
+    final updates = repo.updatedScoreIds.first;
+
+    await repo.setInvertExcluded("a", true);
+
+    expect(await updates, {"a"});
+    expect(await repo.getInvertExcluded("a"), isTrue);
+    expect((await repo.getScore("a"))!.invertExcluded, isTrue);
+    final row = await db.managers.scoresTable
+        .filter((f) => f.id("a"))
+        .getSingle();
+    expect(row.metadataUploaded, isFalse);
+    expect(row.metadataUpdatedAt.isAfter(timestamp), isTrue);
+  });
+
   test("bookmark changes mark the score for upload", () async {
     await insertScore("a");
     Future<void> markUploaded() => db.managers.scoresTable

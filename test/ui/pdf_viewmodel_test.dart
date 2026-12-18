@@ -98,6 +98,12 @@ class _FakeScoresRepository extends Fake implements ScoresRepository {
   Future<bool> getCropExcluded(String scoreId) async =>
       excluded.contains(scoreId);
 
+  final Set<String> invertExcluded = {};
+
+  @override
+  Future<bool> getInvertExcluded(String scoreId) async =>
+      invertExcluded.contains(scoreId);
+
   final Map<String, List<ScoreBookmark>> bookmarks = {};
 
   @override
@@ -858,6 +864,16 @@ void main() {
       viewModel.updateCrop(enabled: true, padding: 0.05);
       await pumpEventQueue();
       expect(viewModel.visibleRegion(firstPage()), fullPageRegion);
+    });
+
+    test("the invert exclusion follows score updates", () async {
+      await open();
+      expect(viewModel.invertExcluded(), isFalse);
+
+      repo.invertExcluded.add("a");
+      repo.updates.add({"a"});
+      await pumpEventQueue();
+      expect(viewModel.invertExcluded(), isTrue);
     });
 
     test("neighbors use their own exclusion", () async {

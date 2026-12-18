@@ -28,6 +28,7 @@ import 'package:sheetopia/ui/score/chrome/page_sheet.dart';
 import 'package:sheetopia/ui/score/chrome/play_session.dart';
 import 'package:sheetopia/ui/score/chrome/sequence_bubble.dart';
 import 'package:sheetopia/ui/score/chrome/view_options_dialog.dart';
+import 'package:sheetopia/ui/score/invert.dart';
 import 'package:sheetopia/ui/score/pdf_view.dart';
 import 'package:sheetopia/ui/score/pdf_viewmodel.dart';
 import 'package:sheetopia/ui/score/score_sequence.dart';
@@ -200,6 +201,7 @@ class _ScoreViewerState extends State<_ScoreViewer>
         bottomPadding: widget.bottomBar == null ? 16 : 4,
         atTop: _annotation.toolbarAtTop,
         slideIn: true,
+        inverted: _invert && !_viewModel.invertExcluded,
         onPaste: _annotation.paste,
         onDone: _annotation.exit,
         pageMaxSidePx: () => _annotation.pageMaxSide,
@@ -231,8 +233,18 @@ class _ScoreViewerState extends State<_ScoreViewer>
     );
   }
 
-  Color? get _scoreBackground =>
+  bool get _invert =>
+      _appearanceSettings.invertInDarkMode &&
+      Theme.of(context).brightness == Brightness.dark;
+
+  Color? get _paperColor =>
       _appearanceSettings.scoreBackground ? _viewModel.scoreBackground : null;
+
+  Color? get _scoreBackground {
+    final color = _paperColor;
+    if (color == null || !_invert || _viewModel.invertExcluded) return color;
+    return invertedLightness(color);
+  }
 
   void _triggerPageTurnHighlight(bool forward) {
     if (!_pageTurningSettings.flashOnPageTurn) return;
@@ -358,7 +370,8 @@ class _ScoreViewerState extends State<_ScoreViewer>
                                   annotation: _annotation,
                                   gradualPageTurns:
                                       _pageTurningSettings.gradualPageTurns,
-                                  backgroundColor: _scoreBackground,
+                                  backgroundColor: _paperColor,
+                                  invert: _invert,
                                   cropEnabled: _pageCropSettings.enabled,
                                   cropPadding:
                                       _pageCropSettings.paddingPercent / 100,

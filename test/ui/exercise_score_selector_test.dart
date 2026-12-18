@@ -44,6 +44,7 @@ void main() {
     processingVersion: null,
     backgroundColor: null,
     cropExcluded: false,
+    invertExcluded: false,
   );
 
   Future<void> pumpToolbar(

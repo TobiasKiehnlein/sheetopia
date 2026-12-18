@@ -80,6 +80,9 @@ class PdfViewModel extends ChangeNotifier implements ScoreFileView {
 
   bool? get documentCropExcluded => _scores.excludedOf(_documentScoreId);
 
+  bool invertExcluded({bool spill = false}) =>
+      _scores.invertExcludedOf(spill ? _spillScoreId : _documentScoreId);
+
   List<ScoreBookmark> get documentBookmarks {
     final length = _document?.pages.length ?? 0;
     return [

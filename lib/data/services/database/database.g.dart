@@ -361,6 +361,21 @@ class $ScoresTableTable extends ScoresTable
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _invertExcludedMeta = const VerificationMeta(
+    'invertExcluded',
+  );
+  @override
+  late final GeneratedColumn<bool> invertExcluded = GeneratedColumn<bool>(
+    'invert_excluded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("invert_excluded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -394,6 +409,7 @@ class $ScoresTableTable extends ScoresTable
     marginRight,
     marginBottom,
     cropExcluded,
+    invertExcluded,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -613,6 +629,15 @@ class $ScoresTableTable extends ScoresTable
         ),
       );
     }
+    if (data.containsKey('invert_excluded')) {
+      context.handle(
+        _invertExcludedMeta,
+        invertExcluded.isAcceptableOrUnknown(
+          data['invert_excluded']!,
+          _invertExcludedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -752,6 +777,10 @@ class $ScoresTableTable extends ScoresTable
         DriftSqlType.bool,
         data['${effectivePrefix}crop_excluded'],
       )!,
+      invertExcluded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}invert_excluded'],
+      )!,
     );
   }
 
@@ -800,6 +829,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
   final double? marginRight;
   final double? marginBottom;
   final bool cropExcluded;
+  final bool invertExcluded;
   const ScoresTableData({
     required this.id,
     required this.title,
@@ -832,6 +862,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
     this.marginRight,
     this.marginBottom,
     required this.cropExcluded,
+    required this.invertExcluded,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -910,6 +941,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
       map['margin_bottom'] = Variable<double>(marginBottom);
     }
     map['crop_excluded'] = Variable<bool>(cropExcluded);
+    map['invert_excluded'] = Variable<bool>(invertExcluded);
     return map;
   }
 
@@ -977,6 +1009,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
           ? const Value.absent()
           : Value(marginBottom),
       cropExcluded: Value(cropExcluded),
+      invertExcluded: Value(invertExcluded),
     );
   }
 
@@ -1025,6 +1058,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
       marginRight: serializer.fromJson<double?>(json['marginRight']),
       marginBottom: serializer.fromJson<double?>(json['marginBottom']),
       cropExcluded: serializer.fromJson<bool>(json['cropExcluded']),
+      invertExcluded: serializer.fromJson<bool>(json['invertExcluded']),
     );
   }
   @override
@@ -1068,6 +1102,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
       'marginRight': serializer.toJson<double?>(marginRight),
       'marginBottom': serializer.toJson<double?>(marginBottom),
       'cropExcluded': serializer.toJson<bool>(cropExcluded),
+      'invertExcluded': serializer.toJson<bool>(invertExcluded),
     };
   }
 
@@ -1103,6 +1138,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
     Value<double?> marginRight = const Value.absent(),
     Value<double?> marginBottom = const Value.absent(),
     bool? cropExcluded,
+    bool? invertExcluded,
   }) => ScoresTableData(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -1139,6 +1175,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
     marginRight: marginRight.present ? marginRight.value : this.marginRight,
     marginBottom: marginBottom.present ? marginBottom.value : this.marginBottom,
     cropExcluded: cropExcluded ?? this.cropExcluded,
+    invertExcluded: invertExcluded ?? this.invertExcluded,
   );
   @override
   String toString() {
@@ -1173,7 +1210,8 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
           ..write('marginTop: $marginTop, ')
           ..write('marginRight: $marginRight, ')
           ..write('marginBottom: $marginBottom, ')
-          ..write('cropExcluded: $cropExcluded')
+          ..write('cropExcluded: $cropExcluded, ')
+          ..write('invertExcluded: $invertExcluded')
           ..write(')'))
         .toString();
   }
@@ -1211,6 +1249,7 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
     marginRight,
     marginBottom,
     cropExcluded,
+    invertExcluded,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1246,7 +1285,8 @@ class ScoresTableData extends DataClass implements Insertable<ScoresTableData> {
           other.marginTop == this.marginTop &&
           other.marginRight == this.marginRight &&
           other.marginBottom == this.marginBottom &&
-          other.cropExcluded == this.cropExcluded);
+          other.cropExcluded == this.cropExcluded &&
+          other.invertExcluded == this.invertExcluded);
 }
 
 class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
@@ -1280,6 +1320,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
   final Value<double?> marginRight;
   final Value<double?> marginBottom;
   final Value<bool> cropExcluded;
+  final Value<bool> invertExcluded;
   final Value<int> rowid;
   const ScoresTableCompanion({
     this.id = const Value.absent(),
@@ -1312,6 +1353,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
     this.marginRight = const Value.absent(),
     this.marginBottom = const Value.absent(),
     this.cropExcluded = const Value.absent(),
+    this.invertExcluded = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ScoresTableCompanion.insert({
@@ -1345,6 +1387,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
     this.marginRight = const Value.absent(),
     this.marginBottom = const Value.absent(),
     this.cropExcluded = const Value.absent(),
+    this.invertExcluded = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -1382,6 +1425,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
     Expression<double>? marginRight,
     Expression<double>? marginBottom,
     Expression<bool>? cropExcluded,
+    Expression<bool>? invertExcluded,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1415,6 +1459,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
       if (marginRight != null) 'margin_right': marginRight,
       if (marginBottom != null) 'margin_bottom': marginBottom,
       if (cropExcluded != null) 'crop_excluded': cropExcluded,
+      if (invertExcluded != null) 'invert_excluded': invertExcluded,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1450,6 +1495,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
     Value<double?>? marginRight,
     Value<double?>? marginBottom,
     Value<bool>? cropExcluded,
+    Value<bool>? invertExcluded,
     Value<int>? rowid,
   }) {
     return ScoresTableCompanion(
@@ -1483,6 +1529,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
       marginRight: marginRight ?? this.marginRight,
       marginBottom: marginBottom ?? this.marginBottom,
       cropExcluded: cropExcluded ?? this.cropExcluded,
+      invertExcluded: invertExcluded ?? this.invertExcluded,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1586,6 +1633,9 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
     if (cropExcluded.present) {
       map['crop_excluded'] = Variable<bool>(cropExcluded.value);
     }
+    if (invertExcluded.present) {
+      map['invert_excluded'] = Variable<bool>(invertExcluded.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1625,6 +1675,7 @@ class ScoresTableCompanion extends UpdateCompanion<ScoresTableData> {
           ..write('marginRight: $marginRight, ')
           ..write('marginBottom: $marginBottom, ')
           ..write('cropExcluded: $cropExcluded, ')
+          ..write('invertExcluded: $invertExcluded, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9596,6 +9647,7 @@ typedef $$ScoresTableTableCreateCompanionBuilder =
       Value<double?> marginRight,
       Value<double?> marginBottom,
       Value<bool> cropExcluded,
+      Value<bool> invertExcluded,
       Value<int> rowid,
     });
 typedef $$ScoresTableTableUpdateCompanionBuilder =
@@ -9630,6 +9682,7 @@ typedef $$ScoresTableTableUpdateCompanionBuilder =
       Value<double?> marginRight,
       Value<double?> marginBottom,
       Value<bool> cropExcluded,
+      Value<bool> invertExcluded,
       Value<int> rowid,
     });
 
@@ -9881,6 +9934,11 @@ class $$ScoresTableTableFilterComposer
 
   ColumnFilters<bool> get cropExcluded => $composableBuilder(
     column: $table.cropExcluded,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get invertExcluded => $composableBuilder(
+    column: $table.invertExcluded,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10148,6 +10206,11 @@ class $$ScoresTableTableOrderingComposer
     column: $table.cropExcluded,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get invertExcluded => $composableBuilder(
+    column: $table.invertExcluded,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ScoresTableTableAnnotationComposer
@@ -10287,6 +10350,11 @@ class $$ScoresTableTableAnnotationComposer
 
   GeneratedColumn<bool> get cropExcluded => $composableBuilder(
     column: $table.cropExcluded,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get invertExcluded => $composableBuilder(
+    column: $table.invertExcluded,
     builder: (column) => column,
   );
 
@@ -10455,6 +10523,7 @@ class $$ScoresTableTableTableManager
                 Value<double?> marginRight = const Value.absent(),
                 Value<double?> marginBottom = const Value.absent(),
                 Value<bool> cropExcluded = const Value.absent(),
+                Value<bool> invertExcluded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScoresTableCompanion(
                 id: id,
@@ -10487,6 +10556,7 @@ class $$ScoresTableTableTableManager
                 marginRight: marginRight,
                 marginBottom: marginBottom,
                 cropExcluded: cropExcluded,
+                invertExcluded: invertExcluded,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10521,6 +10591,7 @@ class $$ScoresTableTableTableManager
                 Value<double?> marginRight = const Value.absent(),
                 Value<double?> marginBottom = const Value.absent(),
                 Value<bool> cropExcluded = const Value.absent(),
+                Value<bool> invertExcluded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScoresTableCompanion.insert(
                 id: id,
@@ -10553,6 +10624,7 @@ class $$ScoresTableTableTableManager
                 marginRight: marginRight,
                 marginBottom: marginBottom,
                 cropExcluded: cropExcluded,
+                invertExcluded: invertExcluded,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

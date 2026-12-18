@@ -57,6 +57,7 @@ class ViewOptionsDialog extends StatelessWidget {
         ]),
         builder: (context, _) {
           final cropOption = score.cropOption;
+          final invertOption = score.invertOption;
           return SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -99,6 +100,25 @@ class ViewOptionsDialog extends StatelessWidget {
                     value: !cropOption.excluded,
                     onChanged: (value) =>
                         score.setCropExcluded(cropOption.scoreId, !value),
+                  ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text("Invert in dark mode"),
+                  value: appearance.invertInDarkMode,
+                  onChanged: (value) => appearance.invertInDarkMode = value,
+                ),
+                if (appearance.invertInDarkMode && invertOption != null)
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.only(left: 16),
+                    title: const Text("Invert this score"),
+                    subtitle: Text(
+                      invertOption.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    value: !invertOption.excluded,
+                    onChanged: (value) =>
+                        score.setInvertExcluded(invertOption.scoreId, !value),
                   ),
                 const SizedBox(height: 12),
                 Row(

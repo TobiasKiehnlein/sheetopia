@@ -24,6 +24,8 @@ class AppearanceViewModel extends ChangeNotifier {
 
   bool get scoreBackground => _settings.scoreBackground;
 
+  bool get invertInDarkMode => _settings.invertInDarkMode;
+
   AppearanceViewModel({required this._settings}) {
     _settings.addListener(_onSettingsChanged);
     _onSettingsChanged();
@@ -52,6 +54,10 @@ class AppearanceViewModel extends ChangeNotifier {
 
   void updateScoreBackground(bool value) {
     _settings.scoreBackground = value;
+  }
+
+  void updateInvertInDarkMode(bool value) {
+    _settings.invertInDarkMode = value;
   }
 
   @override

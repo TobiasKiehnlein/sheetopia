@@ -63,6 +63,7 @@ void main() {
       processingVersion: null,
       backgroundColor: null,
       cropExcluded: false,
+      invertExcluded: false,
     );
   }
 

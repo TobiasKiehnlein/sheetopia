@@ -15,6 +15,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sheetopia/ui/annotate/annotate_viewmodel.dart';
 import 'package:sheetopia/ui/common/confirmation.dart';
+import 'package:sheetopia/ui/score/invert.dart';
 
 Map<ShortcutActivator, VoidCallback> annotationShortcuts(
   AnnotateViewModel viewModel,
@@ -53,6 +54,9 @@ class AnnotationToolbar extends StatefulWidget {
 
   final double Function() pageMaxSidePx;
 
+  /// Whether the annotated page is shown inverted, the previews follow it.
+  final bool inverted;
+
   const AnnotationToolbar({
     super.key,
     required this.viewModel,
@@ -61,6 +65,7 @@ class AnnotationToolbar extends StatefulWidget {
     this.atTop = false,
     this.slideIn = false,
     this.bottomPadding = 16,
+    this.inverted = false,
     this.onDone,
   });
 
@@ -89,6 +94,7 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
       onWidthPreviewEnd: _hideWidthPreview,
       onPaste: widget.onPaste,
       onDone: widget.onDone,
+      inverted: widget.inverted,
     );
     return Stack(
       children: [
@@ -118,11 +124,18 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
             at: _widthPreviewAt!,
             below: widget.atTop,
             pageMaxSidePx: widget.pageMaxSidePx(),
+            inverted: widget.inverted,
           ),
       ],
     );
   }
 }
+
+// A stroke color as it looks on the page.
+Color _preview(int colorValue, bool inverted) => Color.alphaBlend(
+  strokeColor(colorValue, inverted: inverted),
+  inverted ? Colors.black : Colors.white,
+);
 
 // A bare circle at the true on-screen stroke size, floating just above the
 // finger while the width slider is dragged, horizontally centered on it.
@@ -131,6 +144,7 @@ class _WidthPreview extends StatelessWidget {
   final Offset at;
   final bool below;
   final double pageMaxSidePx;
+  final bool inverted;
 
   static const double _gap = 36;
 
@@ -139,17 +153,19 @@ class _WidthPreview extends StatelessWidget {
     required this.at,
     required this.below,
     required this.pageMaxSidePx,
+    required this.inverted,
   });
 
   @override
   Widget build(BuildContext context) {
+    final ink = inverted ? Colors.white : Colors.black;
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
         final d = max(viewModel.width * pageMaxSidePx, 2.0);
         final fill = viewModel.eraser
-            ? Colors.black.withValues(alpha: 0.1)
-            : Color.alphaBlend(Color(viewModel.colorValue), Colors.white);
+            ? ink.withValues(alpha: 0.1)
+            : _preview(viewModel.colorValue, inverted);
         return Positioned(
           left: at.dx - d / 2,
           top: below ? at.dy + _gap : at.dy - _gap - d,
@@ -161,7 +177,7 @@ class _WidthPreview extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: fill,
                 border: Border.all(
-                  color: Colors.black,
+                  color: ink,
                   width: 1,
                   strokeAlign: BorderSide.strokeAlignOutside,
                 ),
@@ -180,6 +196,7 @@ class _Toolbar extends StatelessWidget {
   final VoidCallback onWidthPreviewEnd;
   final VoidCallback onPaste;
   final VoidCallback? onDone;
+  final bool inverted;
 
   const _Toolbar({
     required this.viewModel,
@@ -187,6 +204,7 @@ class _Toolbar extends StatelessWidget {
     required this.onWidthPreviewEnd,
     required this.onPaste,
     required this.onDone,
+    required this.inverted,
   });
 
   Future<void> _clear(BuildContext context) async {
@@ -253,6 +271,7 @@ class _Toolbar extends StatelessWidget {
                       viewModel: viewModel,
                       onWidthPreview: onWidthPreview,
                       onWidthPreviewEnd: onWidthPreviewEnd,
+                      inverted: inverted,
                     ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -309,11 +328,13 @@ class _PenTools extends StatelessWidget {
   final AnnotateViewModel viewModel;
   final void Function(Offset globalPosition) onWidthPreview;
   final VoidCallback onWidthPreviewEnd;
+  final bool inverted;
 
   const _PenTools({
     required this.viewModel,
     required this.onWidthPreview,
     required this.onWidthPreviewEnd,
+    required this.inverted,
   });
 
   @override
@@ -346,7 +367,7 @@ class _PenTools extends StatelessWidget {
                     height: 26,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color.alphaBlend(Color(color), Colors.white),
+                      color: _preview(color, inverted),
                       border: Border.all(
                         color:
                             !viewModel.eraser && viewModel.colorValue == color

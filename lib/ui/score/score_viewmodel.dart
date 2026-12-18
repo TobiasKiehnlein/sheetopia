@@ -74,6 +74,21 @@ class ScoreViewModel extends ChangeNotifier {
   Future<void> setCropExcluded(String scoreId, bool excluded) =>
       _repo.setCropExcluded(scoreId, excluded);
 
+  bool get invertExcluded => _score?.invertExcluded ?? false;
+
+  ({String scoreId, String title, bool excluded})? get invertOption {
+    final score = _score;
+    if (score == null) return null;
+    return (
+      scoreId: score.id,
+      title: score.title,
+      excluded: score.invertExcluded,
+    );
+  }
+
+  Future<void> setInvertExcluded(String scoreId, bool excluded) =>
+      _repo.setInvertExcluded(scoreId, excluded);
+
   final StreamController<bool> _pageChangedStreamController =
       StreamController.broadcast();
 

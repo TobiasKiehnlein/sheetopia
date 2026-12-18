@@ -14,9 +14,13 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:sheetopia/data/repositories/logger/log.dart';
+import 'package:sheetopia/ui/score/invert.dart';
 import 'package:sheetopia/ui/score/page_region.dart';
 
 const _maximumDpi = 300.0;
+
+// keeps the layer when the inversion toggles
+const _noFilter = ColorFilter.mode(Colors.transparent, BlendMode.dst);
 const _maxSnapPixels = 2.0;
 
 /// The pixels to render for a region shown at [target] device pixels. The cap
@@ -98,6 +102,9 @@ class PdfPageImage extends StatefulWidget {
   final Rect region;
   final Color? backgroundColor;
 
+  /// Shows the page with [invertLightness], the overlay stays as it is.
+  final bool inverted;
+
   /// Laid out at the size of the full page, exactly on top of the image.
   final Widget? overlay;
 
@@ -107,6 +114,7 @@ class PdfPageImage extends StatefulWidget {
     required this.pageNumber,
     this.region = fullPageRegion,
     this.backgroundColor,
+    this.inverted = false,
     this.overlay,
   });
 
@@ -246,7 +254,11 @@ class _PdfPageImageState extends State<PdfPageImage> {
           decoration: background != null
               ? BoxDecoration(color: background)
               : BoxDecoration(
-                  color: image == null ? Colors.white : Colors.transparent,
+                  color: image != null
+                      ? Colors.transparent
+                      : widget.inverted
+                      ? Colors.black
+                      : Colors.white,
                   boxShadow: const [
                     BoxShadow(
                       color: Colors.black54,
@@ -279,7 +291,15 @@ class _PdfPageImageState extends State<PdfPageImage> {
                                 top: render.covered.top * fullHeight,
                                 width: render.covered.width * fullWidth,
                                 height: render.covered.height * fullHeight,
-                                child: RawImage(image: image, fit: BoxFit.fill),
+                                child: ColorFiltered(
+                                  colorFilter: widget.inverted
+                                      ? invertLightness
+                                      : _noFilter,
+                                  child: RawImage(
+                                    image: image,
+                                    fit: BoxFit.fill,
+                                  ),
+                                ),
                               ),
                             ],
                           ),

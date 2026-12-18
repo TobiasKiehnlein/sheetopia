@@ -19,6 +19,7 @@ import 'package:sheetopia/ui/annotate/annotation_surface.dart';
 import 'package:sheetopia/ui/annotate/pan_zoom_overlay.dart';
 import 'package:sheetopia/ui/common/overlay_icon_button.dart';
 import 'package:sheetopia/ui/score/annotation_mode.dart';
+import 'package:sheetopia/ui/score/invert.dart';
 import 'package:sheetopia/ui/score/pdf_page_image.dart';
 import 'package:sheetopia/ui/score/pdf_viewmodel.dart';
 import 'package:sheetopia/ui/score/score_file_view.dart';
@@ -35,6 +36,9 @@ class PdfView extends StatefulWidget {
   final bool gradualPageTurns;
 
   final Color? backgroundColor;
+
+  /// Shows the pages inverted, unless their score is excluded.
+  final bool invert;
 
   final bool cropEnabled;
   final double cropPadding;
@@ -63,6 +67,7 @@ class PdfView extends StatefulWidget {
     required this.annotation,
     this.gradualPageTurns = false,
     this.backgroundColor,
+    this.invert = false,
     this.cropEnabled = false,
     this.cropPadding = 0,
     this.nextPath,
@@ -314,6 +319,9 @@ class _PdfViewState extends State<PdfView> {
               annotator != null &&
               annotator.scoreId == _viewModel.documentScoreId &&
               (base == 0 || annotator.spillScoreId == spillScoreId);
+          final inverted =
+              widget.invert && !_viewModel.invertExcluded(spill: entry.spill);
+          final background = widget.backgroundColor;
           return AspectRatio(
             aspectRatio: visibleAspect(entry),
             child: MediaQuery(
@@ -324,7 +332,10 @@ class _PdfViewState extends State<PdfView> {
                 document: entry.document,
                 pageNumber: page.pageNumber,
                 region: entry.region,
-                backgroundColor: widget.backgroundColor,
+                backgroundColor: inverted && background != null
+                    ? invertedLightness(background)
+                    : background,
+                inverted: inverted,
                 overlay: AnnotationSurface(
                   viewModel: visible && ready ? annotator : null,
                   pageIndex: base + page.pageNumber - 1,
@@ -333,6 +344,7 @@ class _PdfViewState extends State<PdfView> {
                     spill: entry.spill,
                   ),
                   visibleRegion: entry.region,
+                  inverted: inverted,
                   onStylusDown:
                       visible &&
                           annotator == null &&

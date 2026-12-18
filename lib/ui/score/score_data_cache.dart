@@ -34,6 +34,9 @@ class _ScoreData {
   bool excludedKnown = false;
   int excludedGeneration = 0;
 
+  bool invertExcluded = false;
+  int invertExcludedGeneration = 0;
+
   List<ScoreBookmark>? bookmarks;
   int bookmarksGeneration = 0;
 
@@ -71,6 +74,7 @@ class ScoreDataCache extends ChangeNotifier {
         if (!ids.contains(id)) continue;
         _loadAnnotations(id, score);
         _loadBookmarks(id, score);
+        _loadInvertExcluded(id, score);
         if (_cropEnabled) _loadExcluded(id, score);
       }
     });
@@ -106,6 +110,7 @@ class ScoreDataCache extends ChangeNotifier {
       final score = _scores[id] = _ScoreData();
       _loadAnnotations(id, score);
       _loadBookmarks(id, score);
+      _loadInvertExcluded(id, score);
       if (_cropEnabled) {
         _loadMargins(id, score);
         _loadExcluded(id, score);
@@ -145,6 +150,9 @@ class ScoreDataCache extends ChangeNotifier {
     if (!_cropEnabled || score == null || !score.excludedKnown) return null;
     return score.excluded;
   }
+
+  bool invertExcludedOf(String? scoreId) =>
+      _scores[scoreId]?.invertExcluded ?? false;
 
   bool cropReady(String scoreId) =>
       !_cropEnabled || (_scores[scoreId]?.cropKnown ?? false);
@@ -254,6 +262,24 @@ class ScoreDataCache extends ChangeNotifier {
     score.excluded = excluded;
     score.excludedKnown = true;
     if (changed) notifyListeners();
+  }
+
+  Future<void> _loadInvertExcluded(String scoreId, _ScoreData score) async {
+    final generation = ++score.invertExcludedGeneration;
+    var excluded = false;
+    try {
+      excluded = await _scoresRepository.getInvertExcluded(scoreId);
+    } catch (e, st) {
+      Log.error("Failed to load invert exclusion of $scoreId", e: e, st: st);
+    }
+    if (_disposed ||
+        !identical(_scores[scoreId], score) ||
+        generation != score.invertExcludedGeneration ||
+        excluded == score.invertExcluded) {
+      return;
+    }
+    score.invertExcluded = excluded;
+    notifyListeners();
   }
 
   @override

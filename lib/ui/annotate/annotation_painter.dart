@@ -11,6 +11,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:sheetopia/data/repositories/scores/stroke.dart';
 import 'package:sheetopia/ui/annotate/annotate_viewmodel.dart';
+import 'package:sheetopia/ui/score/invert.dart';
 
 class _CachedPath {
   final Size size;
@@ -153,9 +154,11 @@ class AnnotationPainter extends CustomPainter {
   final Set<Stroke>? hidden;
   final StrokePoint? eraserCursor;
   final double eraserWidth;
+  final bool inverted;
 
   AnnotationPainter({
     required this.strokes,
+    this.inverted = false,
     this.hidden,
     this.eraserCursor,
     this.eraserWidth = 0,
@@ -174,7 +177,7 @@ class AnnotationPainter extends CustomPainter {
         if (hidden != null && hidden.contains(stroke)) continue;
         final rect = _strokeRect(stroke, size);
         if (rect != null && !rect.overlaps(clip)) continue;
-        paint.color = Color(stroke.colorValue);
+        paint.color = strokeColor(stroke.colorValue, inverted: inverted);
         canvas.drawPath(_strokePath(stroke, size), paint);
       }
     }
@@ -186,11 +189,12 @@ class AnnotationPainter extends CustomPainter {
   void _paintEraserCursor(Canvas canvas, Size size, StrokePoint p) {
     final center = Offset(p.x * size.width, p.y * size.height);
     final radius = eraserWidth / 2 * max(size.width, size.height);
+    final color = inverted ? Colors.white : Colors.black;
     canvas.drawCircle(
       center,
       radius,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.1)
+        ..color = color.withValues(alpha: 0.1)
         ..style = PaintingStyle.fill
         ..isAntiAlias = true,
     );
@@ -198,7 +202,7 @@ class AnnotationPainter extends CustomPainter {
       center,
       radius,
       Paint()
-        ..color = Colors.black54
+        ..color = color.withValues(alpha: 0.54)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..isAntiAlias = true,
@@ -210,7 +214,8 @@ class AnnotationPainter extends CustomPainter {
     return oldDelegate.strokes != strokes ||
         !identical(oldDelegate.hidden, hidden) ||
         oldDelegate.eraserCursor != eraserCursor ||
-        oldDelegate.eraserWidth != eraserWidth;
+        oldDelegate.eraserWidth != eraserWidth ||
+        oldDelegate.inverted != inverted;
   }
 }
 
@@ -224,8 +229,13 @@ class AnnotationPainter extends CustomPainter {
 class SelectionPainter extends CustomPainter {
   final List<Stroke> strokes;
   final List<double> polygon;
+  final bool inverted;
 
-  const SelectionPainter({required this.strokes, required this.polygon});
+  const SelectionPainter({
+    required this.strokes,
+    required this.polygon,
+    this.inverted = false,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -235,7 +245,7 @@ class SelectionPainter extends CustomPainter {
       ..isAntiAlias = true;
     for (final stroke in strokes) {
       if (stroke.outline.isEmpty) continue;
-      paint.color = Color(stroke.colorValue);
+      paint.color = strokeColor(stroke.colorValue, inverted: inverted);
       canvas.drawPath(_strokePath(stroke, size), paint);
     }
     canvas.drawPath(
@@ -279,16 +289,20 @@ class LassoPainter extends CustomPainter {
 class LiveStrokePainter extends CustomPainter {
   final AnnotateViewModel viewModel;
   final int pageIndex;
+  final bool inverted;
 
-  LiveStrokePainter({required this.viewModel, required this.pageIndex})
-    : super(repaint: viewModel.liveRepaintFor(pageIndex));
+  LiveStrokePainter({
+    required this.viewModel,
+    required this.pageIndex,
+    this.inverted = false,
+  }) : super(repaint: viewModel.liveRepaintFor(pageIndex));
 
   @override
   void paint(Canvas canvas, Size size) {
     final stroke = viewModel.liveStrokeFor(pageIndex);
     if (stroke == null || size.width <= 0) return;
 
-    final color = Color(stroke.colorValue);
+    final color = strokeColor(stroke.colorValue, inverted: inverted);
     final strokeWidth = stroke.width * max(1.0, stroke.aspect);
     final paint = Paint()
       ..color = color
